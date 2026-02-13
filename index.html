@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inclusion Protocol Access</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: radial-gradient(circle at center, #0b1c2d, #000814);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    text-align: center;
+}
+
+.container {
+    background: rgba(255,255,255,0.05);
+    padding: 40px;
+    border-radius: 15px;
+    backdrop-filter: blur(10px);
+    width: 90%;
+    max-width: 700px;
+    box-shadow: 0 0 25px rgba(0, 119, 255, 0.3);
+}
+
+input {
+    padding: 12px;
+    font-size: 16px;
+    border-radius: 8px;
+    border: none;
+    margin-top: 10px;
+    width: 60%;
+}
+
+button {
+    padding: 12px 20px;
+    font-size: 16px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    margin-top: 10px;
+    background-color: #00a8ff;
+    color: white;
+    font-weight: bold;
+}
+
+button:hover {
+    background-color: #0077ff;
+}
+
+.hidden {
+    display: none;
+    margin-top: 25px;
+    line-height: 1.6;
+}
+
+.error {
+    color: #ff4d4d;
+    margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Secure European Network Access</h1>
+    <p>Enter Access Code:</p>
+
+    <input type="password" id="codeInput" placeholder="Access Code">
+    <br>
+    <button onclick="checkCode()">Enter</button>
+
+    <p id="errorMessage" class="error"></p>
+
+    <div id="mission" class="hidden">
+        <h2>Mission Briefing</h2>
+        <p>
+        Europe is almost restored.<br>
+        Borders are open. Values are connected.<br>
+        But one core principle is still missing…<br>
+        <strong>Inclusion.</strong><br><br>
+
+        A European digital penpal network tried to reconnect young people across Europe and restore inclusion.
+        But the system crashed. Messages are incomplete, mixed, and written in different languages.
+        Only when all messages are understood and connected, Europe can function as one community again.<br><br>
+
+        <strong>Mission:</strong> Restore the Penpal Network and activate the Inclusion Protocol.<br><br>
+
+        Without inclusion, Europe cannot function as one community. 
+        You must activate the Inclusion Protocol to restore unity.
+        </p>
+    </div>
+</div>
+
+<script>
+let attempts = 0;
+const maxAttempts = 3;
+
+// SHA-256 hash of the word "secure"
+const correctHash = "2bb80d537b1da3e38bd30361aa855686bde0ba8f6acb9f1e5e4f1f5c3e7f7a60";
+
+async function sha256(message) {
+    const msgBuffer = new TextEncoder().encode(message);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function checkCode() {
+    if (attempts >= maxAttempts) return;
+
+    const input = document.getElementById("codeInput").value;
+    const hash = await sha256(input);
+
+    if (hash === correctHash) {
+        document.getElementById("mission").style.display = "block";
+        document.getElementById("errorMessage").innerText = "";
+    } else {
+        attempts++;
+        document.getElementById("errorMessage").innerText = 
+            "Incorrect code. Attempts left: " + (maxAttempts - attempts);
+
+        if (attempts >= maxAttempts) {
+            document.getElementById("errorMessage").innerText = 
+                "System locked. Refresh page to retry.";
+            document.querySelector("button").disabled = true;
+        }
+    }
+}
+
+document.getElementById("codeInput").addEventListener("keyup", function(event) {
+    if (event.key === "Enter") {
+        checkCode();
+    }
+});
+</script>
+
+</body>
+</html>
+
